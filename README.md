@@ -68,7 +68,8 @@ off again the next time it opens; switch it off and on again for another copy.
 
 How: the page's script (`BackupNow.reds`, a Codeware service) writes `r6\storages\SecureYourMods\SYM_Backup_Request.txt`
 with RedFileSystem; the plugin waits for that file (without using any CPU), deletes it and makes the copy. Without
-RedFileSystem the switch does nothing.
+Mod Settings, Codeware or RedFileSystem, `BackupNow.reds` compiles to nothing (other mods' scripts are not affected)
+and the switch does nothing; the backups at launch still work.
 
 ### Backup location
 

@@ -254,6 +254,34 @@ int main()
     r = RunBackup(s4, bad, platform, stop);
     CHECK(r.status == Result::Status::Failed && r.message.find("can't be created") != std::string::npos, "nowhere to write: reported, " + r.message);
 
+    std::cout << "a game with no other mods:\n";
+    {
+        // only this mod: no CET, no World Builder or other Lua mods, no archive\pc\mod, no mods folder, no Vortex,
+        // no game settings or saves folders yet
+        auto bare = root / "bare";
+        auto bareGame = bare / "Cyberpunk 2077";
+        Write(bareGame / "red4ext/plugins/SecureYourMods/SecureYourMods.dll", "dll");
+        Write(bareGame / "r6/scripts/SecureYourMods/Settings.reds", "reds");
+        Write(bareGame / "r6/cache/final.redscripts", "cache");
+        Locations bareLoc{bareGame, bare / "no_appdata", bare / "no_saves", bare / "SYM Backups"};
+        Settings all; all.saves = true;
+        logs.clear();
+        r = RunBackup(all, bareLoc, platform, stop);
+        CHECK(r.status == Result::Status::Done && r.failed == 0 && r.files == 2, "backup made, nothing fails: " + r.message);
+        CHECK(fs::exists(r.folder / "game/red4ext/plugins/SecureYourMods/SecureYourMods.dll") && !fs::exists(r.folder / "game/r6/cache"),
+              "copies what is there, script cache left out");
+        CHECK(Read(r.folder / "mods_installed.txt").find("No Vortex") == 0, "mod list says there is no Vortex list");
+        r = RunBackup(all, bareLoc, platform, stop);
+        CHECK(r.status == Result::Status::Unchanged, "next launch: nothing changed, no new copy");
+
+        // an empty game folder (nothing at all to copy)
+        auto empty = root / "empty";
+        fs::create_directories(empty / "game");
+        Locations emptyLoc{empty / "game", empty / "a", empty / "s", empty / "SYM Backups"};
+        r = RunBackup(all, emptyLoc, platform, stop);
+        CHECK(r.status == Result::Status::Done && r.files == 0, "empty game folder handled: " + r.message);
+    }
+
     std::cout << (fails ? std::to_string(fails) + " FAILED" : std::string("ALL PASSED")) << "\n";
     return fails ? 1 : 0;
 }

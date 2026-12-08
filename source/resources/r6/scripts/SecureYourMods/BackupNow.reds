@@ -6,13 +6,14 @@
 // them. The switch stays on while the page is open; the next save (Apply, or leaving the page) stores it as off again,
 // so it is always off when the page opens.
 //
-// Needs Codeware (ScriptableService: lives from the main menu on) and RedFileSystem (writing the request file). Without
-// RedFileSystem this file compiles to nothing and the switch does nothing.
+// Needs Mod Settings, Codeware (ScriptableService: lives from the main menu on) and RedFileSystem (writing the request
+// file). When one of them is missing this file compiles to nothing: the switch does nothing, and the other mods'
+// scripts still compile.
 
 @if(ModuleExists("RedFileSystem"))
 import RedFileSystem.*
 
-@if(ModuleExists("RedFileSystem"))
+@if(ModuleExists("RedFileSystem") && ModuleExists("Codeware") && ModuleExists("ModSettingsModule"))
 public class SecureYourModsBackupNow extends ScriptableService {
   private let m_storage: ref<FileSystemStorage>;
   // true while this service changes the switch itself (its own changes come back through the listener calls)
