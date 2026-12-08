@@ -1,0 +1,74 @@
+[size=5][b]Secure Your Mods[/b][/size]
+
+Backs up everything you build up while modding (World Builder projects, Removal Editor lists, CET mod settings and bindings, redscript storages, RED4ext plugin settings, your own ArchiveXL files, game settings) [b]every time you launch the game[/b], into a folder outside the game folder. A reinstall, a bad mod update or a Vortex purge can't take your work with it anymore.
+
+It runs in the background with low CPU and disk priority, so the game loads at full speed.
+
+[line]
+[size=4][b]Features[/b][/size]
+[list]
+[*][b]A dated copy at every launch[/b], e.g. [i]Saved Games\SYM Backups\SYM_Backup_2026-12-08_14-05-33[/i] (search "SYM_Backup" to find them).
+[*][b]Back up now[/b]: a switch on the settings page that makes a copy right away. It's off again the next time the page opens.
+[*][b]Only your data[/b]: files Vortex installed and nobody changed are left out (Vortex keeps them anyway). Mod files you edited or patched are kept.
+[*][b]Only when something changed[/b]: no new copy at launch when nothing changed since the last one.
+[*][b]Rotation[/b]: keeps the number of copies you choose. It only ever deletes folders it made itself.
+[*][b]A list of your installed mods[/b] and a copy of Vortex's deployment list in every copy.
+[*]Logs, the script cache and very large files are left out (the size limit is yours to set).
+[/list]
+
+[line]
+[size=4][b]Settings[/b][/size]
+In the game: [b]Settings > Mods > Secure Your Mods[/b].
+[list]
+[*][b]Back up now[/b]: switch on for a copy right away.
+[*][b]Back up at every launch[/b] (on).
+[*][b]Backup location[/b]:
+[list]
+[*][b]Saved Games[/b] (default): [i]Saved Games\SYM Backups[/i]
+[*][b]Drive of your choice[/b]: [i]<drive>:\Cyberpunk2077 Mods\SYM Backups[/i]
+[*][b]Folder in the settings file[/b]: any folder you like (see below)
+[/list]
+[*][b]Copies to keep[/b] (10).
+[*][b]What to back up[/b]: Cyber Engine Tweaks and its mods, redscript mods (r6), RED4ext plugins, archive and ArchiveXL files, list of installed mods, game settings, save games (off by default).
+[*][b]Filters[/b]: only your data and changed files (on), largest file to copy (100 MB).
+[/list]
+
+[b]Your own backup folder[/b]
+The game's text boxes can't paste, so a folder of your own goes in a plain text file. The mod makes it at the first launch:
+[code]<game folder>\red4ext\plugins\SecureYourMods\SYM_Backup_Settings.ini[/code]
+Open it with Notepad and write the path after the = sign, as Windows copies it (quotes are fine, single backslashes, %USERPROFILE% works):
+[code]BackupFolder = E:\Backups\Cyberpunk[/code]
+Then pick [b]Folder in the settings file[/b] on the settings page. Mod updates never overwrite this file.
+
+If the chosen place can't be used (the drive isn't there, the line is empty, the folder can't be made), that copy goes to Saved Games\SYM Backups and the log says why.
+
+[line]
+[size=4][b]Requirements[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]redscript[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4885]Mod Settings[/url] 0.2.38 or later
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/7780]Codeware[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/13378]RedFileSystem[/url] (for the Back up now switch)
+[/list]
+The plugin doesn't touch the game's memory, so it works on any game version RED4ext, redscript and Mod Settings support. Tested on 2.5.
+
+[line]
+[size=4][b]Install[/b][/size]
+With Vortex or MO2, install as usual. Manually: extract the zip into the game folder (it contains [i]r6[/i] and [i]red4ext[/i]).
+
+[size=4][b]Restore[/b][/size]
+Each copy keeps the game's folder layout. Copy what you need back to the same place:
+[code]game\           = the game folder
+appdata_local\  = %LOCALAPPDATA%\CD Projekt Red\Cyberpunk 2077
+saved_games\    = Saved Games\CD Projekt Red\Cyberpunk 2077[/code]
+[i]backup_info.txt[/i] in each copy lists what was copied and what was left out, and why.
+
+[size=4][b]Uninstall[/b][/size]
+Remove the mod. Your backups stay where they are, as do [i]SYM_Backup_Settings.ini[/i] and the empty [i]r6\storages\SecureYourMods[/i] folder; delete them by hand if you don't need them.
+
+[line]
+[size=4][b]How it works[/b][/size]
+Redscript and CET can only write in their own folders, so the copying is done by a small RED4ext plugin ([i]SecureYourMods.dll[/i]). The settings page is redscript (Mod Settings). The plugin reads the settings when the game starts and copies on a background thread. For Back up now, the page writes a small request file with RedFileSystem, and the plugin, which waits for it without using any CPU, makes the copy. What it did is in [i]red4ext\logs\secureyourmods-*.log[/i].
+
+Source code: [url=YOUR_SOURCE_URL]GitHub[/url]
